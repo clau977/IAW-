@@ -1,0 +1,31 @@
+# La wiki de rutas del club con DokuWiki (batería UD7, bloque 5). OTRO tipo de CMS en la misma pila: sin base de datos.
+# ✍️ 5.1 · Cópiala a servidor/nginx/rutas.conf, rellena los ✍️ y ./bateria.sh recargar (enlaza los *.conf nuevos).
+
+server {
+    listen 8453 ssl;
+    server_name ✍️;                      # la dirección de la wiki: rutas.localhost
+
+    ssl_certificate     /etc/ssl/lab/lab.crt;
+    ssl_certificate_key /etc/ssl/lab/lab.key;
+
+    root  ✍️;                            # dónde está DokuWiki dentro de nginx (mira compose.yaml)
+    index ✍️;                            # la página de entrada de DokuWiki no es index.php
+
+    access_log /var/log/nginx/rutas_access.log;
+    error_log  /var/log/nginx/rutas_error.log;
+
+    # ✍️ 5.2 · DokuWiki guarda las páginas (data/), los usuarios y su configuración (conf/) y su código (bin/, inc/,
+    #          vendor/) en carpetas. Ninguna se sirve por la web. Y los ficheros ocultos, tampoco.
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+        fastcgi_pass php:9000;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_HOST $host:$server_port;
+    }
+}

@@ -1,0 +1,22 @@
+# 🔮 Predicciones. Escribe tu respuesta DESPUÉS del «=», ANTES de probarlo. Luego compruébalo: ./bateria.sh comprobar N
+# (con un bloque, el comprobador te explica el porqué de cada una).
+#
+# Bloque 1 · Responde: sí o no.
+# 1.a · Con GRANT ALL PRIVILEGES ON cumbres.*, ¿puede cumbres_web borrar la base entera (DROP DATABASE cumbres)?
+1.a =
+# 1.b · ¿Puede cumbres_copias (el del 👀) crear una tabla nueva en cumbres?
+1.b =
+#
+# Bloque 2
+# 2.a · Borras wp-config.php con el club ya instalado. ¿Se pierden las entradas? (sí / no)
+2.a =
+# 2.b · ¿En qué tabla guarda WordPress el título del sitio? Escribe el nombre SIN el prefijo (por ejemplo: users).
+2.b =
+#
+# Bloque 4 · Responde: sí o no.
+# 4.a · ¿Puede «guia» (autor) publicar sus propias entradas sin que nadie las revise?
+4.a =
+# 4.b · ¿Puede «socio» (colaborador) publicar una entrada?
+4.b =
+# 4.c · ¿Puede «secretaria» (editora) instalar un plugin?
+4.c =
