@@ -1,0 +1,94 @@
+name: iaw-bateria-ud7
+
+# Batería UD7 · El Club de Montaña Las Cumbres: su web con WordPress y su wiki de rutas con DokuWiki, en la pila de clase
+#   navegador ──HTTPS :8453──▶ nginx ──FastCGI──▶ php (PHP-FPM 8.3 + extensiones de WordPress) ──▶ db (MariaDB 11.4)
+#                                                  admin (wp-cli: lo usa el comprobador; tú, con ./bateria.sh wp …) ──┘
+# Una sola dirección para cada sitio: https://cumbres.localhost:8453 y https://rutas.localhost:8453. Como en clase, el
+# navegador lleva *.localhost a 127.0.0.1, y dentro de «php» y de «cliente» un socat reenvía ese puerto a nginx.
+# Puertos del host: 8095 (HTTP) y 8453 (HTTPS). No chocan con los laboratorios de clase (8086/8450 en la UD7).
+# No hace falta usar docker compose a mano: ./bateria.sh lo hace por ti.
+
+services:
+
+  nginx:
+    build: { context: ., dockerfile: Dockerfile.nginx }
+    image: iaw-ud7-nginx                               # la misma imagen del laboratorio de clase
+    container_name: iawb7-nginx
+    hostname: nginx
+    command: ["/lab/arranque-nginx.sh"]
+    ports:
+      - "8095:80"
+      - "8453:8453"
+    volumes:
+      - ./arranque-nginx.sh:/lab/arranque-nginx.sh:ro
+      - ./servidor/nginx:/etc/nginx/sites-available     # tus sitios: cumbres.conf (y rutas.conf en el bloque 5)
+      - ./www/cumbres:/var/www/cumbres                  # WordPress
+      - ./www/rutas:/var/www/rutas                      # DokuWiki
+      - ./certs:/etc/ssl/lab:ro
+      - ./logs:/var/log/nginx
+    networks: [lab, interna]
+    depends_on: [php]
+
+  php:
+    build: { context: ., dockerfile: Dockerfile.php }
+    image: iaw-ud7-php
+    container_name: iawb7-php
+    hostname: php
+    command: ["/lab/arranque-php.sh"]
+    environment:
+      PHP_INI_SCAN_DIR: ":/etc/cumbres/php"            # además de lo de siempre, lee tus .ini de servidor/php
+    volumes:
+      - ./arranque-php.sh:/lab/arranque-php.sh:ro
+      - ./www/cumbres:/var/www/cumbres
+      - ./www/rutas:/var/www/rutas
+      - ./servidor/php:/etc/cumbres/php:ro
+    networks: [lab, interna]                    # «lab» tiene salida a internet: WordPress instala temas y plugins
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: mariadb:11.4
+    container_name: iawb7-db
+    hostname: db
+    environment:
+      MARIADB_ROOT_PASSWORD: raiz-de-la-bateria   # solo para la batería: en un servidor, nunca en un fichero así
+      MARIADB_DATABASE: cumbres                   # la base ya viene creada (👀 1.1); su usuario lo creas tú
+    volumes:
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 20
+    networks: [interna]                         # la base de datos NO se ve desde fuera
+
+  admin:
+    image: wordpress:cli-php8.3
+    container_name: iawb7-admin
+    hostname: admin
+    command: ["sleep", "infinity"]
+    user: "${YO:-1000:1000}"                      # tu usuario (./bateria.sh lo pone): los ficheros siguen siendo tuyos
+    environment:
+      HOME: /tmp
+    working_dir: /var/www/cumbres
+    volumes:
+      - ./www/cumbres:/var/www/cumbres
+    networks: [lab, interna]
+    depends_on:
+      db: { condition: service_healthy }
+
+  cliente:
+    image: alpine:3.20
+    container_name: iawb7-cliente
+    hostname: cliente
+    # curl y ab para mirar desde fuera, y socat para que https://cumbres.localhost:8453 llegue al contenedor nginx
+    command: sh -c "apk add --no-cache curl socat apache2-utils >/dev/null && exec socat TCP-LISTEN:8453,fork,reuseaddr TCP:nginx:8453"
+    networks: [lab]
+    depends_on: [nginx]
+
+volumes:
+  datos: {}
+
+networks:
+  lab: {}
+  interna:
+    internal: true
