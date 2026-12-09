@@ -3,9 +3,9 @@
 #
 # Bloque 1 · Responde: sí o no.
 # 1.a · Con GRANT ALL PRIVILEGES ON cumbres.*, ¿puede cumbres_web borrar la base entera (DROP DATABASE cumbres)?
-1.a =
+1.a =si
 # 1.b · ¿Puede cumbres_copias (el del 👀) crear una tabla nueva en cumbres?
-1.b =
+1.b =no
 #
 # Bloque 2
 # 2.a · Borras wp-config.php con el club ya instalado. ¿Se pierden las entradas? (sí / no)
