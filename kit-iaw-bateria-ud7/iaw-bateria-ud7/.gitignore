@@ -1,0 +1,6 @@
+# Lo que se crea al trabajar: no va en el kit
+www/cumbres/*
+www/rutas/*
+!www/cumbres/.gitkeep
+!www/rutas/.gitkeep
+logs/*.log
